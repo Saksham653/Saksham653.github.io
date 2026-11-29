@@ -49,6 +49,7 @@
   .months button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
   .stage { position: relative; margin-top: 14px; border: 1px solid var(--hair); background: var(--raised); border-radius: 18px; overflow: hidden; }
   .stage svg { display: block; width: 100%; height: auto; }
+  .stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .note { min-height: 26px; margin-top: 12px; font-size: 14px; color: var(--soft); }
   .note b { color: var(--ink); }
   .blk { cursor: pointer; transition: transform .18s ease, opacity .25s ease; transform-box: fill-box; }
@@ -80,7 +81,7 @@
     <button class="pill" id="theme" type="button" aria-label="Switch light and dark">◐ Theme</button>
   </div>
   <h1>A year on <em>GitHub</em></h1>
-  <p class="sub"><span class="live" aria-hidden="true"></span><span id="updated">Every day of the last year, as a small city.</span> Hover a day, pick a month, or replay the year.</p>
+  <p class="sub"><span class="live" aria-hidden="true"></span><span id="updated">Every day of the last year, as a small city.</span> Hover a day, pick a month, or replay the year. On a keyboard, the arrow keys walk the days.</p>
 
   <div class="tiles" id="tiles"></div>
 
@@ -303,6 +304,21 @@
     draw();
   }
   document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => setView(b.dataset.view)));
+
+  // ---- keyboard: arrows walk the days (left and right a week, up and down a day), Escape lets go
+  const stage = $('stage');
+  stage.tabIndex = 0;
+  stage.setAttribute('aria-label', 'The year, one block per day. Arrow keys move between days: left and right by a week, up and down by a day. Escape clears.');
+  stage.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if (pinned) { pinned = null; draw(); } return; }
+    const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    const i = pinned ? days.indexOf(pinned) + step : days.length - 1;   // the first press lands on today
+    pinned = days[Math.min(days.length - 1, Math.max(0, i))];
+    if (month && !inMonth(pinned)) { month = null; monthsBar(); }
+    draw();
+  });
   function draw(rising = false) { hideTip(); (view === 'city' ? city(rising) : grid()); note(); }
 
   // ---- data: today's file from the profile repo, or the copy baked into this page
