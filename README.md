@@ -8,7 +8,7 @@ My GitHub Pages site: a short page about me that points to the full portfolio at
 | Path | What it is |
 |---|---|
 | [`/`](https://saksham653.github.io/) | Who I am, my main work, my writing and every profile, with structured data (ProfilePage, Person, ImageObject) so search engines tie them to one person. |
-| [`/year/`](https://saksham653.github.io/year/) | My last year on GitHub as a small city, one block a day. Hover or tab through the days, pick a month, switch to the grid, or replay the year. |
+| [`/year/`](https://saksham653.github.io/year/) | My last year on GitHub as a small city, one block a day. Hover or tab through the days, pick a month, switch to the grid, or replay the year. Links can open on a day or a month: [`/year/#2026-10-06`](https://saksham653.github.io/year/#2026-10-06), [`/year/#2026-10`](https://saksham653.github.io/year/#2026-10). |
 | [`/resume.pdf`](https://saksham653.github.io/resume.pdf) | My one-page résumé. |
 | `/404.html` | Shown for any address that doesn't exist, with links to the real pages. |
 
