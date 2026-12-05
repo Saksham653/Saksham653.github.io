@@ -321,7 +321,20 @@
     if (month && !inMonth(pinned)) { month = null; monthsBar(); }
     draw();
   });
-  function draw(rising = false) { hideTip(); (view === 'city' ? city(rising) : grid()); note(); }
+  function draw(rising = false) { hideTip(); (view === 'city' ? city(rising) : grid()); note(); syncHash(); }
+
+  // ---- the address: #2026-10-06 opens on that day and #2026-10 on that month, so either can be shared
+  function syncHash() {
+    const key = pinned ? pinned.date : month || '';
+    const want = key ? `#${key}` : '';
+    if (location.hash !== want) history.replaceState(null, '', location.pathname + location.search + want);
+  }
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    pinned = /^\d{4}-\d{2}-\d{2}$/.test(h) ? days.find((d) => d.date === h) || null : null;
+    month = !pinned && /^\d{4}-\d{2}$/.test(h) && days.some((d) => d.date.startsWith(h)) ? h : null;
+  }
+  addEventListener('hashchange', () => { if (!days) return; fromHash(); monthsBar(); draw(); });
 
   // ---- data: today's file from the profile repo, or the copy baked into this page
   function start(json) {
@@ -331,7 +344,7 @@
       const dt = new Date(date + 'T00:00:00Z');
       return { date, n, wd: dt.getUTCDay(), wk: Math.floor((dt - first) / 864e5 + first.getUTCDay()) / 7 | 0 };
     });
-    tiles(); monthsBar(); charts(); draw(true);
+    tiles(); fromHash(); monthsBar(); charts(); draw(true);
   }
   const snapshot = JSON.parse($('snapshot').textContent);
   fetch(DATA_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(start).catch(() => start(snapshot));
